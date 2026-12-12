@@ -1,16 +1,118 @@
+<%
+  var layout = page.layout || 'index';
+  var sectionTitle = page.title;
+  if (!sectionTitle) {
+    if (layout === 'archive') sectionTitle = '归档';
+    else if (layout === 'tag' && page.tag) sectionTitle = '标签：' + page.tag;
+    else if (layout === 'category' && page.category) sectionTitle = '分类：' + page.category;
+    else if (layout === 'tags') sectionTitle = '标签';
+    else if (layout === 'categories') sectionTitle = '分类';
+    else if (layout === 'search') sectionTitle = '搜索';
+    else if (layout === '404') sectionTitle = '页面不存在';
+  }
+  var pageTitle = sectionTitle ? sectionTitle + ' | ' + config.title : config.title;
+
+  var isPost = layout === 'post';
+  var rawDesc = page.description || '';
+  if (!rawDesc && isPost) rawDesc = strip_html(page.excerpt || page.content || '');
+  if (!rawDesc) {
+    if (layout === 'tag' && page.tag) rawDesc = '标签「' + page.tag + '」下的全部文章。';
+    else if (layout === 'category' && page.category) rawDesc = '分类「' + page.category + '」下的全部文章。';
+    else if (layout === 'archive') rawDesc = '按时间浏览全部文章。';
+    else if (layout === 'tags') rawDesc = '按标签浏览全部文章。';
+    else if (layout === 'categories') rawDesc = '按分类浏览全部文章。';
+    else if (layout === 'search') rawDesc = '按标题、正文或标签查找文章。';
+    else rawDesc = config.description || '';
+  }
+  rawDesc = rawDesc.replace(/\s+/g, ' ').trim();
+  var pageDesc = rawDesc.length > 160 ? rawDesc.slice(0, 160) + '…' : rawDesc;
+
+  var siteUrl = (config.url || '').replace(/\/+$/, '');
+  // canonical 指向目录形式，避免 /about/index.html 与 /about/ 被当成两个地址
+  var pagePath = (page.canonical_path || page.path || '/').replace(/index\.html$/, '');
+  var canonical = siteUrl + url_for(pagePath);
+  var ogImage = theme.avatar && /^https?:\/\//.test(theme.avatar) ? theme.avatar : '';
+  var ogType = isPost ? 'article' : 'website';
+
+  var ld = null;
+  if (isPost) {
+    ld = {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: page.title,
+      datePublished: date_xml(page.date),
+      dateModified: date_xml(page.updated || page.date),
+      author: { '@type': 'Person', name: config.author },
+      description: pageDesc,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': canonical }
+    };
+    if (ogImage) ld.image = ogImage;
+  } else if (is_home()) {
+    ld = {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: config.title,
+      url: siteUrl + url_for('/'),
+      description: pageDesc,
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: siteUrl + url_for('/search/') + '?q={search_term_string}',
+        'query-input': 'required name=search_term_string'
+      }
+    };
+  }
+%>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#e8f2e9" />
-<title><%= page.title ? page.title + ' | ' + config.title : config.title %></title>
-<% var pageDescription = page.description || config.description; %>
-<% if (pageDescription) { %>
-<meta name="description" content="<%= pageDescription %>" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" id="theme-color-meta" content="#FAFAF8" />
+<title><%= pageTitle %></title>
+<% if (pageDesc) { %>
+<meta name="description" content="<%= pageDesc %>" />
 <% } %>
 <% if (config.keywords) { %>
 <meta name="keywords" content="<%= config.keywords %>" />
 <% } %>
+<% if (config.author) { %>
+<meta name="author" content="<%= config.author %>" />
+<% } %>
+<link rel="canonical" href="<%= canonical %>" />
+<meta property="og:type" content="<%= ogType %>" />
+<meta property="og:title" content="<%= pageTitle %>" />
+<meta property="og:description" content="<%= pageDesc %>" />
+<meta property="og:url" content="<%= canonical %>" />
+<meta property="og:site_name" content="<%= config.title %>" />
+<meta property="og:locale" content="zh_CN" />
+<% if (ogImage) { %>
+<meta property="og:image" content="<%= ogImage %>" />
+<% } %>
+<% if (isPost) { %>
+<meta property="article:published_time" content="<%= date_xml(page.date) %>" />
+<meta property="article:modified_time" content="<%= date_xml(page.updated || page.date) %>" />
+<% if (page.tags && page.tags.length) { %>
+<meta property="article:tag" content="<%= page.tags.map(function (t) { return t.name; }).join(',') %>" />
+<% } %>
+<% } %>
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="<%= pageTitle %>" />
+<meta name="twitter:description" content="<%= pageDesc %>" />
+<% if (ogImage) { %>
+<meta name="twitter:image" content="<%= ogImage %>" />
+<% } %>
 <link rel="icon" href="<%- url_for('/favicon.ico') %>" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script>
+  (function () {
+    var key = 'green-theme';
+    var stored = null;
+    try { stored = localStorage.getItem(key); } catch (e) { /* localStorage 不可用时跟随系统 */ }
+    var dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var mode = dark ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', mode);
+    var meta = document.getElementById('theme-color-meta');
+    if (meta) meta.setAttribute('content', mode === 'dark' ? '#171819' : '#FAFAF8');
+  })();
+</script>
+<% if (ld) { %>
+<script type="application/ld+json"><%- JSON.stringify(ld).replace(/</g, '\\u003c') %></script>
+<% } %>
 <%- css('css/style') %>

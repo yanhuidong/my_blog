@@ -1,18 +1,26 @@
-<main class="main-card archive-layout" id="main-content">
-  <div class="archive-wrap">
-    <h1 class="archive-title">分类：<%= page.category %></h1>
-    <% var lastYear = ''; %>
-    <% page.posts.each(function(post){ %>
-      <% var year = date(post.date, 'YYYY'); %>
-      <% if (year !== lastYear) { %>
-        <% lastYear = year; %>
-        <h2 class="archive-year"><%= year %></h2>
-      <% } %>
-      <a class="archive-item" href="<%- url_for(post.path) %>">
-        <span class="archive-date"><%= date(post.date, 'MM-DD') %></span>
-        <span class="archive-item-title"><%= post.title %></span>
-      </a>
-    <% }); %>
+<section class="taxonomy-page container-narrow">
+  <nav class="breadcrumbs" aria-label="面包屑">
+    <a href="<%- url_for('/') %>">主页</a>
+    <span aria-hidden="true">/</span>
+    <a href="<%- url_for('/categories') %>">分类</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page"><%= page.category %></span>
+  </nav>
+
+  <header class="page-header">
+    <p class="page-eyebrow">分类</p>
+    <h1 class="page-title"><%= page.category %></h1>
+    <p class="page-desc">共 <%= page.posts.length %> 篇文章</p>
+  </header>
+
+  <% if (page.posts.length) { %>
+    <ol class="post-list">
+      <% page.posts.each(function (post) { %>
+        <%- partial('partial/article-card', { post: post }) %>
+      <% }); %>
+    </ol>
     <%- partial('partial/pagination') %>
-  </div>
-</main>
+  <% } else { %>
+    <div class="empty-state"><p>该分类下暂无文章。</p></div>
+  <% } %>
+</section>

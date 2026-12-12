@@ -1,0 +1,21 @@
+<section class="taxonomy-index container-narrow">
+  <header class="page-header">
+    <h1 class="page-title"><%= page.title || '标签' %></h1>
+    <p class="page-desc">共 <%= site.tags.length %> 个标签</p>
+  </header>
+
+  <% if (site.tags.length) { %>
+    <ul class="tag-index">
+      <% site.tags.sort('-posts.length').each(function (tag) { %>
+        <li class="tag-index-item">
+          <a class="tag-index-link" href="<%- url_for(tag.path) %>">
+            <span><%= tag.name %></span>
+            <span class="tag-count"><%= tag.posts.length %></span>
+          </a>
+        </li>
+      <% }); %>
+    </ul>
+  <% } else { %>
+    <div class="empty-state"><p>还没有任何标签。</p></div>
+  <% } %>
+</section>

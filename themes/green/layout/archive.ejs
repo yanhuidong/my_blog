@@ -1,18 +1,37 @@
-<main class="main-card archive-layout" id="main-content">
-  <div class="archive-wrap">
-    <h1 class="archive-title">归档</h1>
-    <% var lastYear = ''; %>
-    <% page.posts.each(function(post){ %>
-      <% var year = date(post.date, 'YYYY'); %>
-      <% if (year !== lastYear) { %>
-        <% lastYear = year; %>
+<%
+  var all = page.posts.toArray ? page.posts.toArray() : Array.prototype.slice.call(page.posts);
+  var groups = {};
+  all.forEach(function (post) {
+    var y = date(post.date, 'YYYY');
+    if (!groups[y]) groups[y] = [];
+    groups[y].push(post);
+  });
+  var years = Object.keys(groups).sort(function (a, b) { return b - a; });
+%>
+<section class="archive container-narrow">
+  <header class="page-header">
+    <h1 class="page-title">归档</h1>
+    <p class="page-desc">共 <%= all.length %> 篇文章</p>
+  </header>
+
+  <% if (years.length) { %>
+    <% years.forEach(function (year) { %>
+      <section class="archive-group">
         <h2 class="archive-year"><%= year %></h2>
-      <% } %>
-      <a class="archive-item" href="<%- url_for(post.path) %>">
-        <span class="archive-date"><%= date(post.date, 'MM-DD') %></span>
-        <span class="archive-item-title"><%= post.title %></span>
-      </a>
+        <ol class="archive-list">
+          <% groups[year].forEach(function (post) { %>
+            <li>
+              <a class="archive-item" href="<%- url_for(post.path) %>">
+                <time class="archive-date" datetime="<%= date_xml(post.date) %>"><%= date(post.date, 'MM-DD') %></time>
+                <span class="archive-link"><%= post.title %></span>
+              </a>
+            </li>
+          <% }); %>
+        </ol>
+      </section>
     <% }); %>
     <%- partial('partial/pagination') %>
-  </div>
-</main>
+  <% } else { %>
+    <div class="empty-state"><p>还没有文章。</p></div>
+  <% } %>
+</section>

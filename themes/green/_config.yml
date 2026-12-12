@@ -4,15 +4,21 @@
 menu:
   主页: /
   归档: /archives
+  标签: /tags
   关于: /about
 
-# 侧边栏
+# 首页身份区
 author: 皓月画归
 subtitle: 学习与日常
-bio: "目标：优秀的man"
+bio: "记录学习心得与项目开发日志"
 
-# 头像（留空则显示默认渐变圆）
+# 头像（留空则显示默认字符）
 avatar: https://cdn.jsdmirror.com/gh/yanhuidong/my_images/img/avatar.jpg
 
 # 每篇文章预估阅读速度（字/分钟）
 reading_speed: 400
+
+# 文章目录
+toc:
+  enable: true
+  max_depth: 3

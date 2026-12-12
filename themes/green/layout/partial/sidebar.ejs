@@ -1,35 +1,23 @@
-<aside class="sidebar">
-  <div class="avatar-wrap">
-    <% if (theme.avatar) { %>
-      <img src="<%- url_for(theme.avatar) %>" alt="avatar" />
-    <% } else { %>
-      <%= (theme.author || config.author || 'A').charAt(0) %>
-    <% } %>
-  </div>
-  <div class="sidebar-name"><%= theme.subtitle || config.title %></div>
-  <div class="sidebar-bio">
-    <%= theme.bio || config.description || '' %>
-  </div>
-  <div class="stats-row">
-    <div class="stat-item">
-      <span class="stat-num"><%= site.posts.length %></span>
-      <span class="stat-label">文章</span>
-    </div>
-    <% if (site.categories.length) { %>
-    <div class="stat-item">
-      <span class="stat-num"><%= site.categories.length %></span>
-      <span class="stat-label">分类</span>
-    </div>
-    <% } %>
-    <div class="stat-item">
-      <span class="stat-num"><%= site.tags.length %></span>
-      <span class="stat-label">标签</span>
-    </div>
+<aside class="profile">
+  <% if (theme.avatar) { %>
+    <img class="profile-avatar" src="<%- url_for(theme.avatar) %>" alt="<%= config.author || '作者头像' %>" width="64" height="64" />
+  <% } else { %>
+    <div class="profile-avatar profile-avatar-fallback" aria-hidden="true"><%= (config.author || 'A').charAt(0) %></div>
+  <% } %>
+  <h1 class="profile-name"><%= config.author || config.title %></h1>
+  <p class="profile-bio"><%= theme.bio || config.description || '' %></p>
+  <p class="profile-stats">
+    <span><strong><%= site.posts.length %></strong> 篇文章</span>
+    <span><strong><%= site.tags.length %></strong> 个标签</span>
+  </p>
+  <div class="profile-links">
+    <a href="<%- url_for('/about') %>">关于我 <span aria-hidden="true">→</span></a>
+    <a href="<%- url_for('/archives') %>">全部文章 <span aria-hidden="true">→</span></a>
   </div>
   <% if (site.tags.length) { %>
-    <div class="tags-row">
-      <% site.tags.each(function(tag){ %>
-        <a href="<%- url_for(tag.path) %>" class="tag"><%= tag.name %></a>
+    <div class="profile-tags" aria-label="常用标签">
+      <% site.tags.sort('-posts.length').limit(6).each(function (tag) { %>
+        <a class="tag" href="<%- url_for(tag.path) %>"><%= tag.name %></a>
       <% }); %>
     </div>
   <% } %>

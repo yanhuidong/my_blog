@@ -1,29 +1,25 @@
 <%
-  var content = strip_html(post.content);
+  var plain = strip_html(post.excerpt || post.content || '').replace(/\s+/g, ' ').trim();
+  var excerpt = post.description || plain;
+  if (excerpt.length > 120) excerpt = excerpt.slice(0, 120) + '…';
   var speed = theme.reading_speed || 400;
-  var readTime = Math.max(1, Math.ceil(content.length / speed));
-  var isFeatured = typeof featured !== 'undefined' && featured;
+  var readTime = Math.max(1, Math.ceil(strip_html(post.content || '').length / speed));
+  var tagNames = post.tags && post.tags.length ? post.tags.map(function (t) { return t.name; }).join(' · ') : '';
 %>
-<article class="article-card<%= isFeatured ? ' featured' : '' %>">
-  <a class="article-card-link" href="<%- url_for(post.path) %>" aria-label="<%= post.title %>">
-    <h2 class="article-title"><%= post.title %></h2>
-    <div class="article-meta">
-      <%= date(post.date, 'YYYY-MM-DD') %>
-      <% if (post.categories && post.categories.length) { %>
-        <span class="dot">·</span>
-        <% post.categories.each(function(cat){ %>
-          <span><%= cat.name %></span>
-        <% }); %>
+<li class="post-item">
+  <a class="post-item-link" href="<%- url_for(post.path) %>">
+    <time class="post-item-date" datetime="<%= date_xml(post.date) %>"><%= date(post.date, 'YYYY-MM-DD') %></time>
+    <div class="post-item-main">
+      <h3 class="post-item-title"><%= post.title || '无标题' %></h3>
+      <% if (excerpt) { %>
+        <p class="post-item-excerpt"><%= excerpt %></p>
       <% } %>
-      <span class="dot">·</span>
-      <%= readTime %> 分钟阅读
+      <div class="post-item-meta">
+        <span><%= readTime %> 分钟阅读</span>
+        <% if (tagNames) { %>
+          <span class="post-item-tags"><%= tagNames %></span>
+        <% } %>
+      </div>
     </div>
-    <p class="article-excerpt">
-      <% if (post.excerpt) { %>
-        <%- strip_html(post.excerpt) %>
-      <% } else { %>
-        <%- truncate(strip_html(post.content), {length: 150}) %>
-      <% } %>
-    </p>
   </a>
-</article>
+</li>

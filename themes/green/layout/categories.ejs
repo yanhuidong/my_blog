@@ -1,0 +1,24 @@
+<section class="taxonomy-index container-narrow">
+  <header class="page-header">
+    <h1 class="page-title"><%= page.title || '分类' %></h1>
+    <p class="page-desc">共 <%= site.categories.length %> 个分类</p>
+  </header>
+
+  <% if (site.categories.length) { %>
+    <ul class="tag-index">
+      <% site.categories.sort('-posts.length').each(function (category) { %>
+        <li class="tag-index-item">
+          <a class="tag-index-link" href="<%- url_for(category.path) %>">
+            <span><%= category.name %></span>
+            <span class="tag-count"><%= category.posts.length %></span>
+          </a>
+        </li>
+      <% }); %>
+    </ul>
+  <% } else { %>
+    <div class="empty-state">
+      <p>还没有分类。文章目前按标签组织。</p>
+      <p><a href="<%- url_for('/tags') %>">浏览全部标签 →</a></p>
+    </div>
+  <% } %>
+</section>

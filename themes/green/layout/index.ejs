@@ -1,16 +1,23 @@
-<div class="main-card">
+<div class="home container">
   <%- partial('partial/sidebar') %>
-  <main class="article-list" id="main-content">
-    <h1 class="visually-hidden"><%= config.title %></h1>
+
+  <section class="home-posts">
+    <header class="section-head">
+      <h2 class="section-title">最近文章</h2>
+      <a class="section-more" href="<%- url_for('/archives') %>">查看归档 <span aria-hidden="true">→</span></a>
+    </header>
+
     <% if (page.posts.length) { %>
-      <% var cardIndex = 0; %>
-      <% page.posts.each(function(post){ %>
-        <%- partial('partial/article-card', {post: post, featured: page.current === 1 && cardIndex === 0}) %>
-        <% cardIndex++; %>
-      <% }); %>
+      <ol class="post-list">
+        <% page.posts.each(function (post) { %>
+          <%- partial('partial/article-card', { post: post }) %>
+        <% }); %>
+      </ol>
       <%- partial('partial/pagination') %>
     <% } else { %>
-      <div class="empty-tip">还没有文章，快去写一篇吧。</div>
+      <div class="empty-state">
+        <p>还没有文章，先去写一篇吧。</p>
+      </div>
     <% } %>
-  </main>
+  </section>
 </div>
