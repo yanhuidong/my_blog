@@ -48,23 +48,86 @@
     var btn = doc.getElementById('theme-toggle');
     if (!btn) return;
 
-    syncToggle(btn, currentTheme());
+    var selectedTheme = currentTheme();
+    var transition = null;
+
+    syncToggle(btn, selectedTheme);
+
+    function applyTheme() {
+      root.setAttribute('data-theme', selectedTheme);
+      syncToggle(btn, selectedTheme);
+      syncThemeMeta(selectedTheme);
+    }
+
+    function clearTransition() {
+      root.classList.remove('theme-transition');
+      root.style.removeProperty('--theme-reveal-x');
+      root.style.removeProperty('--theme-reveal-y');
+      root.style.removeProperty('--theme-reveal-radius');
+    }
 
     btn.addEventListener('click', function () {
-      var next = currentTheme() === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      storeTheme(next);
-      syncToggle(btn, next);
-      syncThemeMeta(next);
+      // 以最新选择为准，避免连续点击时尚未更新的画面导致主题错乱。
+      selectedTheme = selectedTheme === 'dark' ? 'light' : 'dark';
+      storeTheme(selectedTheme);
+      if (transition) transition.skipTransition();
+
+      if (!doc.startViewTransition || reduceMotion.matches) {
+        transition = null;
+        applyTheme();
+        clearTransition();
+        return;
+      }
+
+      var rect = btn.getBoundingClientRect();
+      var x = rect.left + rect.width / 2;
+      var y = rect.top + rect.height / 2;
+      var radius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
+      root.style.setProperty('--theme-reveal-x', x + 'px');
+      root.style.setProperty('--theme-reveal-y', y + 'px');
+      root.style.setProperty('--theme-reveal-radius', Math.ceil(radius) + 'px');
+      root.classList.add('theme-transition');
+
+      try {
+        var active = doc.startViewTransition(applyTheme);
+        transition = active;
+        // 跳过动画会拒绝 ready，主题更新仍由浏览器正常执行。
+        active.ready.catch(function () {});
+        var finish = function () {
+          if (transition !== active) return;
+          transition = null;
+          applyTheme();
+          clearTransition();
+        };
+        active.finished.then(finish, finish);
+      } catch (e) {
+        transition = null;
+        applyTheme();
+        clearTransition();
+      }
+    });
+
+    doc.addEventListener('click', function (event) {
+      if (!transition || event.target !== root) return;
+      var rect = btn.getBoundingClientRect();
+      // 整页快照期间可能只命中根节点，按按钮实际位置保留连续点击。
+      if (event.clientX >= rect.left && event.clientX <= rect.right &&
+          event.clientY >= rect.top && event.clientY <= rect.bottom) {
+        btn.focus({ preventScroll: true });
+        btn.click();
+      }
     });
 
     var mql = window.matchMedia('(prefers-color-scheme: dark)');
     var onChange = function (event) {
       if (getStoredTheme()) return;
       var mode = event.matches ? 'dark' : 'light';
-      root.setAttribute('data-theme', mode);
-      syncToggle(btn, mode);
-      syncThemeMeta(mode);
+      selectedTheme = mode;
+      applyTheme();
     };
 
     if (mql.addEventListener) mql.addEventListener('change', onChange);
