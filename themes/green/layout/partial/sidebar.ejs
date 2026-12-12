@@ -8,19 +8,19 @@
   </div>
   <div class="sidebar-name"><%= theme.subtitle || config.title %></div>
   <div class="sidebar-bio">
-    <span class="diamond">&#10022;</span>
     <%= theme.bio || config.description || '' %>
-    <span class="diamond">&#10022;</span>
   </div>
   <div class="stats-row">
     <div class="stat-item">
       <span class="stat-num"><%= site.posts.length %></span>
       <span class="stat-label">文章</span>
     </div>
+    <% if (site.categories.length) { %>
     <div class="stat-item">
       <span class="stat-num"><%= site.categories.length %></span>
       <span class="stat-label">分类</span>
     </div>
+    <% } %>
     <div class="stat-item">
       <span class="stat-num"><%= site.tags.length %></span>
       <span class="stat-label">标签</span>

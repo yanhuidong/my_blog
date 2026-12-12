@@ -2,9 +2,9 @@
 
 # 导航菜单
 menu:
-  主页 (Home): /
-  归档 (Archive): /archives
-  关于 (About): /about
+  主页: /
+  归档: /archives
+  关于: /about
 
 # 侧边栏
 author: 皓月画归

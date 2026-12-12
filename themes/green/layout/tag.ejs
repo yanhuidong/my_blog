@@ -1,12 +1,12 @@
-<div class="main-card archive-layout">
+<main class="main-card archive-layout" id="main-content">
   <div class="archive-wrap">
-    <h2 class="archive-title">标签: <%= page.tag %></h2>
+    <h1 class="archive-title">标签：<%= page.tag %></h1>
     <% var lastYear = ''; %>
     <% page.posts.each(function(post){ %>
       <% var year = date(post.date, 'YYYY'); %>
       <% if (year !== lastYear) { %>
         <% lastYear = year; %>
-        <h3 class="archive-year"><%= year %></h3>
+        <h2 class="archive-year"><%= year %></h2>
       <% } %>
       <a class="archive-item" href="<%- url_for(post.path) %>">
         <span class="archive-date"><%= date(post.date, 'MM-DD') %></span>
@@ -15,4 +15,4 @@
     <% }); %>
     <%- partial('partial/pagination') %>
   </div>
-</div>
+</main>

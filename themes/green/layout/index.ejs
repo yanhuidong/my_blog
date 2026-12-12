@@ -1,9 +1,12 @@
 <div class="main-card">
   <%- partial('partial/sidebar') %>
-  <main class="article-list">
+  <main class="article-list" id="main-content">
+    <h1 class="visually-hidden"><%= config.title %></h1>
     <% if (page.posts.length) { %>
+      <% var cardIndex = 0; %>
       <% page.posts.each(function(post){ %>
-        <%- partial('partial/article-card', {post: post}) %>
+        <%- partial('partial/article-card', {post: post, featured: page.current === 1 && cardIndex === 0}) %>
+        <% cardIndex++; %>
       <% }); %>
       <%- partial('partial/pagination') %>
     <% } else { %>

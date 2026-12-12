@@ -1,13 +1,16 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#e8f2e9" />
 <title><%= page.title ? page.title + ' | ' + config.title : config.title %></title>
-<% if (config.description) { %>
-<meta name="description" content="<%= config.description %>" />
+<% var pageDescription = page.description || config.description; %>
+<% if (pageDescription) { %>
+<meta name="description" content="<%= pageDescription %>" />
 <% } %>
 <% if (config.keywords) { %>
 <meta name="keywords" content="<%= config.keywords %>" />
 <% } %>
+<link rel="icon" href="<%- url_for('/favicon.ico') %>" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <%- css('css/style') %>
