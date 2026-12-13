@@ -286,6 +286,13 @@
     });
   }
 
+  var COPY_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  var CHECK_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+
+  function setCopyButton(btn, icon, text) {
+    btn.innerHTML = icon + '<span>' + text + '</span>';
+  }
+
   function initCodeCopy() {
     var figures = doc.querySelectorAll('.post-body figure.highlight');
     Array.prototype.forEach.call(figures, function (figure) {
@@ -306,24 +313,27 @@
       var btn = doc.createElement('button');
       btn.type = 'button';
       btn.className = 'code-copy';
-      btn.textContent = '复制';
+      btn.setAttribute('aria-label', '复制代码');
+      setCopyButton(btn, COPY_ICON, '复制');
 
       toolbar.appendChild(label);
       toolbar.appendChild(btn);
       figure.insertBefore(toolbar, figure.firstChild);
 
+      var resetTimer = null;
       btn.addEventListener('click', function () {
+        window.clearTimeout(resetTimer);
         copyText(extractCode(figure)).then(function () {
-          btn.textContent = '已复制';
+          setCopyButton(btn, CHECK_ICON, '已复制');
           btn.classList.add('is-copied');
-          window.setTimeout(function () {
-            btn.textContent = '复制';
+          resetTimer = window.setTimeout(function () {
+            setCopyButton(btn, COPY_ICON, '复制');
             btn.classList.remove('is-copied');
           }, 1800);
         }).catch(function () {
-          btn.textContent = '复制失败';
-          window.setTimeout(function () {
-            btn.textContent = '复制';
+          setCopyButton(btn, COPY_ICON, '复制失败');
+          resetTimer = window.setTimeout(function () {
+            setCopyButton(btn, COPY_ICON, '复制');
           }, 1800);
         });
       });
@@ -344,9 +354,67 @@
 
   function initImages() {
     var images = doc.querySelectorAll('.post-body img');
+    if (!images.length) return;
+
+    var overlay = null;
+    var preview = null;
+    var closeBtn = null;
+    var lastFocused = null;
+
+    function closeLightbox() {
+      if (!overlay || overlay.hidden) return;
+      overlay.hidden = true;
+      preview.removeAttribute('src');
+      if (lastFocused && typeof lastFocused.focus === 'function') {
+        lastFocused.focus({ preventScroll: true });
+      }
+      lastFocused = null;
+    }
+
+    function ensureLightbox() {
+      if (overlay) return;
+      overlay = doc.createElement('div');
+      overlay.className = 'lightbox';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-label', '放大查看图片');
+      overlay.hidden = true;
+
+      preview = doc.createElement('img');
+      preview.className = 'lightbox-img';
+      preview.alt = '';
+
+      closeBtn = doc.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'lightbox-close';
+      closeBtn.setAttribute('aria-label', '关闭图片预览');
+      closeBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+
+      overlay.appendChild(preview);
+      overlay.appendChild(closeBtn);
+      doc.body.appendChild(overlay);
+
+      overlay.addEventListener('click', function (event) {
+        if (event.target === overlay) closeLightbox();
+      });
+      closeBtn.addEventListener('click', closeLightbox);
+      doc.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !overlay.hidden) closeLightbox();
+      });
+    }
+
     Array.prototype.forEach.call(images, function (img) {
       img.loading = 'lazy';
       img.decoding = 'async';
+      if (img.closest('a')) return;
+      img.addEventListener('click', function () {
+        ensureLightbox();
+        lastFocused = doc.activeElement;
+        preview.src = img.currentSrc || img.src;
+        preview.alt = img.alt || '';
+        overlay.hidden = false;
+        closeBtn.focus();
+      });
     });
   }
 

@@ -1,8 +1,8 @@
 <%
-  var plain = strip_html(page.content || '');
+  var plain = plain_text(page.content || '');
   var speed = theme.reading_speed || 400;
-  var readTime = Math.max(1, Math.ceil(plain.length / speed));
   var wordCount = plain.replace(/\s+/g, '').length;
+  var readTime = Math.max(1, Math.ceil(wordCount / speed));
   var hasToc = theme.toc && theme.toc.enable !== false && /<h[2-6][^>]*id=/i.test(page.content || '');
   var tocHtml = hasToc ? toc(page.content, { list_number: false, max_depth: (theme.toc && theme.toc.max_depth) || 3 }) : '';
 %>

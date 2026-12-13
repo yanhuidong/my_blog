@@ -14,7 +14,7 @@
 
   var isPost = layout === 'post';
   var rawDesc = page.description || '';
-  if (!rawDesc && isPost) rawDesc = strip_html(page.excerpt || page.content || '');
+  if (!rawDesc && isPost) rawDesc = plain_text(page.excerpt || page.content || '');
   if (!rawDesc) {
     if (layout === 'tag' && page.tag) rawDesc = '标签「' + page.tag + '」下的全部文章。';
     else if (layout === 'category' && page.category) rawDesc = '分类「' + page.category + '」下的全部文章。';

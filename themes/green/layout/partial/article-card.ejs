@@ -3,7 +3,8 @@
   var excerpt = (post.description || '').trim();
   if (excerpt.length > 120) excerpt = excerpt.slice(0, 120) + '…';
   var speed = theme.reading_speed || 400;
-  var readTime = Math.max(1, Math.ceil(strip_html(post.content || '').length / speed));
+  var wordCount = plain_text(post.content || '').replace(/\s+/g, '').length;
+  var readTime = Math.max(1, Math.ceil(wordCount / speed));
   var tagNames = post.tags && post.tags.length ? post.tags.map(function (t) { return t.name; }).join(' · ') : '';
 %>
 <li class="post-item">

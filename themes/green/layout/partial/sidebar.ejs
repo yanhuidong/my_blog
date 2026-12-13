@@ -1,6 +1,6 @@
 <aside class="profile">
   <% if (theme.avatar) { %>
-    <img class="profile-avatar" src="<%- url_for(theme.avatar) %>" alt="<%= config.author || '作者头像' %>" width="64" height="64" />
+    <img class="profile-avatar" src="<%- url_for(theme.avatar) %>" alt="<%= config.author || '作者头像' %>" width="64" height="64" decoding="async" />
   <% } else { %>
     <div class="profile-avatar profile-avatar-fallback" aria-hidden="true"><%= (config.author || 'A').charAt(0) %></div>
   <% } %>
@@ -12,7 +12,7 @@
   </p>
   <div class="profile-links">
     <a href="<%- url_for('/about') %>">关于我 <span aria-hidden="true">→</span></a>
-    <a href="<%- url_for('/archives') %>">全部文章 <span aria-hidden="true">→</span></a>
+    <a href="<%- url_for('/search') %>">搜索文章 <span aria-hidden="true">→</span></a>
   </div>
   <% if (site.tags.length) { %>
     <div class="profile-tags" aria-label="常用标签">

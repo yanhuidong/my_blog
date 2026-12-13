@@ -4,7 +4,7 @@
  * 生成 /search.json 供搜索页使用。
  * 放在主题 scripts 下，hexo generate 时自动注册，不引入额外依赖。
  */
-const { stripHTML } = require('hexo-util');
+const { toPlainText } = require('./plain-text');
 
 hexo.extend.generator.register('search-index', function (locals) {
   const posts = locals.posts
@@ -18,7 +18,7 @@ hexo.extend.generator.register('search-index', function (locals) {
     path: post.path || '',
     date: post.date.format('YYYY-MM-DD'),
     tags: post.tags ? post.tags.toArray().map((tag) => tag.name) : [],
-    content: stripHTML(post.content || '').replace(/\s+/g, ' ').trim().slice(0, 4000),
+    content: toPlainText(post.content || '').slice(0, 4000),
   }));
 
   return {
