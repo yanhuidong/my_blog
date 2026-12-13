@@ -1,6 +1,6 @@
 <%
-  var plain = strip_html(post.excerpt || post.content || '').replace(/\s+/g, ' ').trim();
-  var excerpt = post.description || plain;
+  // 摘要只取手写 description，避免自动截取正文时带出 Markdown 原文
+  var excerpt = (post.description || '').trim();
   if (excerpt.length > 120) excerpt = excerpt.slice(0, 120) + '…';
   var speed = theme.reading_speed || 400;
   var readTime = Math.max(1, Math.ceil(strip_html(post.content || '').length / speed));

@@ -83,7 +83,8 @@
   }
 
   function snippet(post, terms) {
-    var text = post.content || '';
+    // 优先展示手写摘要，没有摘要时保留正文片段作为搜索上下文
+    var text = post.description || post.content || '';
     if (!text) return '';
     var lower = text.toLowerCase();
     var at = -1;
@@ -173,9 +174,10 @@
 
       posts.forEach(function (post) {
         var title = normalize(post.title);
+        var description = normalize(post.description);
         var content = normalize(post.content);
         var tags = normalize((post.tags || []).join(' '));
-        var haystack = title + ' ' + tags + ' ' + content;
+        var haystack = title + ' ' + tags + ' ' + description + ' ' + content;
         var matched = 0;
         var score = 0;
 
@@ -184,6 +186,7 @@
           matched++;
           if (title.indexOf(term) !== -1) score += 6;
           if (tags.indexOf(term) !== -1) score += 3;
+          if (description.indexOf(term) !== -1) score += 2;
           if (content.indexOf(term) !== -1) score += 1;
         });
 

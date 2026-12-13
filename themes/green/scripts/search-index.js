@@ -14,6 +14,7 @@ hexo.extend.generator.register('search-index', function (locals) {
 
   const items = posts.map((post) => ({
     title: post.title || '',
+    description: (post.description || '').trim(),
     path: post.path || '',
     date: post.date.format('YYYY-MM-DD'),
     tags: post.tags ? post.tags.toArray().map((tag) => tag.name) : [],
